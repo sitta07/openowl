@@ -105,7 +105,7 @@ sudo cp deploy/openowl-* /etc/systemd/system/ && sudo systemctl daemon-reload \
 ```
 The units assume user `raspberrypi` and `~/openowl`; edit `User=` and the paths if yours differ.
 
-**Tests:** `pytest tests` checks the grounding gate (numbers, quotes, names, language, advice) with the model replaced, so it runs anywhere in under a second.
+**Tests:** `python -m pytest tests` checks the grounding gate (numbers, quotes, names, language, advice) with the model replaced, so it runs anywhere in under a second.
 
 ```
 openowl/

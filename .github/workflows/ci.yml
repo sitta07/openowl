@@ -10,4 +10,4 @@ jobs:
           python-version: "3.13"
       - run: pip install -r requirements.txt pytest ruff
       - run: ruff check --select E9,F,B openowl scripts tests
-      - run: pytest -q tests
+      - run: python -m pytest -q tests
