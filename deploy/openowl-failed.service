@@ -1,0 +1,9 @@
+[Unit]
+Description=Tell the owner the OpenOwl briefing failed, then retry it
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/raspberrypi/openowl
+# Runs as root so it can start the retry unit; the retry itself runs as raspberrypi.
+ExecStart=/home/raspberrypi/openowl/.venv/bin/python -m openowl.agents.alerts.notify failed
+ExecStartPost=/usr/bin/systemd-run --unit=openowl-retry --uid=raspberrypi -p WorkingDirectory=/home/raspberrypi/openowl -p CPUAffinity=3 /home/raspberrypi/openowl/.venv/bin/python -m openowl.agents.briefing.run run

@@ -1,0 +1,78 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#171717; --muted:#737373; --line:#ebebeb; --soft:#f6f6f6; --accent:#2d2dfc; }
+  * { box-sizing:border-box; margin:0; }
+  body { font-family:"Google Sans",-apple-system,Segoe UI,sans-serif; color:var(--ink); background:#fff; padding:48px; width:1280px; }
+  h1 { font-size:28px; font-weight:600; letter-spacing:-0.01em; }
+  .sub { color:var(--muted); font-size:16px; margin-top:6px; }
+  .grid { display:grid; grid-template-columns: 250px 1fr 300px; gap:24px; margin-top:32px; align-items:stretch; }
+  .col { display:flex; flex-direction:column; gap:12px; }
+  .label { font-size:13px; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; margin-bottom:4px; }
+  .card { border:1px solid var(--line); border-radius:16px; padding:16px; background:#fff; }
+  .soft { background:var(--soft); border-color:transparent; }
+  .row { display:flex; align-items:center; gap:12px; }
+  .row img { width:36px; height:36px; border-radius:50%; }
+  .name { font-weight:600; font-size:16px; }
+  .meta { color:var(--muted); font-size:13px; margin-top:2px; }
+  .pi { border:1.5px solid var(--ink); border-radius:20px; padding:20px; display:flex; flex-direction:column; gap:14px; }
+  .pi h2 { font-size:18px; font-weight:600; display:flex; justify-content:space-between; align-items:baseline; }
+  .pi h2 span { font-size:13px; color:var(--muted); font-weight:400; }
+  .agents { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .agent { border:1px solid var(--line); border-radius:12px; padding:12px; }
+  .agent b { font-size:14px; font-weight:600; }
+  .agent p { font-size:12px; color:var(--muted); margin-top:4px; line-height:1.45; }
+  .tools { font-size:12px; margin-top:6px; color:var(--ink); }
+  .bar { display:flex; gap:10px; }
+  .chip { flex:1; border-radius:12px; padding:12px; background:var(--soft); font-size:13px; }
+  .chip b { display:block; font-size:14px; font-weight:600; margin-bottom:2px; }
+  .chip.dark { background:var(--ink); color:#fff; }
+  .chip.dark span { color:#bdbdbd; }
+  .chip span { color:var(--muted); }
+  .src { font-size:13px; line-height:1.9; }
+  .src i { font-style:normal; color:var(--muted); }
+  .arrow { color:var(--muted); font-size:13px; text-align:center; }
+  .accent { color:var(--accent); font-weight:600; }
+</style></head>
+<body>
+  <h1>OpenOwl</h1>
+  <div class="sub">Four agents and four scheduled jobs on one Raspberry Pi 5 (8 GB). Local models, real tools, Telegram as the interface.</div>
+  <div class="grid">
+    <div class="col">
+      <div class="label">Telegram</div>
+      <div class="card row"><img src="readme/news.png"><div><div class="name">AI News</div><div class="meta">briefing · ask · links</div></div></div>
+      <div class="card row"><img src="readme/radar.png"><div><div class="name">Model Radar</div><div class="meta">models · Pi fit · alerts</div></div></div>
+      <div class="card row"><img src="readme/market.png"><div><div class="name">Market Watch</div><div class="meta">prices · SEC · alerts</div></div></div>
+      <div class="card row"><img src="readme/english.png"><div><div class="name">English Coach</div><div class="meta">dictionary · FSRS quiz</div></div></div>
+      <div class="arrow">owner's chat only · instant ack · edit-in-place</div>
+    </div>
+    <div class="pi">
+      <h2>Raspberry Pi 5 <span>Debian 13 · 4 × Cortex-A76 · 8 GB · systemd</span></h2>
+      <div class="agents">
+        <div class="agent"><b>Briefing</b> <span class="meta">job · 04:00</span><p>fetch → dedupe → rank → extract → summarise → verify → picture → send</p></div>
+        <div class="agent"><b>Alerts</b> <span class="meta">job · every 30 min</span><p>SEC filings, insider trades, 7% moves, lab launches</p></div>
+        <div class="agent"><b>AI News · Model Radar</b> <span class="meta">agents</span><p>question → tools → grounded answer</p><div class="tools">search · recall · read · model · pi_estimate · trending</div></div>
+        <div class="agent"><b>Market Watch · English Coach</b> <span class="meta">agents</span><p>question → tools → grounded answer</p><div class="tools">quote · chart · earnings · filings · insider · lookup · grade</div></div>
+      </div>
+      <div class="card soft"><b style="font-size:14px">Grounding gate</b><div class="meta">every number, quote and name must exist in the source · Thai only · no investment advice · rewrite once, then drop</div></div>
+      <div class="bar">
+        <div class="chip dark"><b>Ollama</b><span>one model in RAM · 1 GB prompt cache · cores 0-2</span></div>
+        <div class="chip"><b>Typhoon-S 8B</b><span>briefing · Q4_0 i1</span></div>
+        <div class="chip"><b>Typhoon 2.5 4B</b><span>chat · Q4_0 + Thai imatrix · warm 24 h</span></div>
+      </div>
+      <div class="meta">Tuned on the board: Q4_0 + Thai imatrix (prefill 2×, 0% misspellings) · English system prompt (−40% tokens) · labelled lines instead of a JSON grammar (2.6 → 4.4 tok/s) · core pinning · finite keep-alive for safe model swaps</div>
+    </div>
+    <div class="col">
+      <div class="label">Tools reach</div>
+      <div class="card src">
+        Google News <i>RSS</i><br>Publisher pages <i>trafilatura</i><br>Hugging Face <i>API</i><br>Yahoo Finance <i>chart · quoteSummary</i><br>SEC EDGAR <i>filings · Form 4</i><br>Wikipedia <i>pictures</i>
+      </div>
+      <div class="label">On the Pi</div>
+      <div class="card src">
+        Wiktionary dictionary <i>35k entries · &lt;1 ms</i><br>History <i>SQLite</i><br>FSRS cards <i>SQLite</i><br>Secrets <i>env file, not git</i>
+      </div>
+      <div class="arrow"><span class="accent">No cloud AI.</span> Only data is fetched.</div>
+    </div>
+  </div>
+</body></html>

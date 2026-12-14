@@ -1,0 +1,15 @@
+[Unit]
+Description=OpenOwl Market Watch (answers questions about stocks from live data)
+After=network-online.target ollama.service
+Wants=network-online.target
+
+[Service]
+User=raspberrypi
+WorkingDirectory=/home/raspberrypi/openowl
+ExecStart=/home/raspberrypi/openowl/.venv/bin/python -m openowl.agents.market_watch.agent
+Restart=always
+RestartSec=10
+CPUAffinity=3
+
+[Install]
+WantedBy=multi-user.target

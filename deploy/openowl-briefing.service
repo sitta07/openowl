@@ -1,0 +1,16 @@
+[Unit]
+Description=OpenOwl daily briefing (AI News, Model Radar, Market Watch)
+After=network-online.target ollama.service
+OnFailure=openowl-failed.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=raspberrypi
+WorkingDirectory=/home/raspberrypi/openowl
+ExecStart=/home/raspberrypi/openowl/.venv/bin/python -m openowl.agents.briefing.run run
+# Core 3 only, so the LLM (cores 0-2) keeps full speed
+CPUAffinity=3
+# No time limit: the 8B run took over an hour on 2026-12-14 and was killed at the old 1-hour limit.
+# It now runs as long as it needs and sends each desk the moment it is ready.
+TimeoutStartSec=infinity

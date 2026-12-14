@@ -1,0 +1,10 @@
+[Unit]
+Description=Send the OpenOwl briefing every morning
+
+[Timer]
+# Starts at 04:00; on the 8B model each desk arrives as soon as it is built (all three by about 05:30)
+OnCalendar=*-*-* 04:00:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

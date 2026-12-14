@@ -1,0 +1,10 @@
+[Unit]
+Description=OpenOwl breaking alerts (SEC filings, big moves, lab announcements)
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=raspberrypi
+WorkingDirectory=/home/raspberrypi/openowl
+ExecStart=/home/raspberrypi/openowl/.venv/bin/python -m openowl.agents.alerts.agent check
+CPUAffinity=3

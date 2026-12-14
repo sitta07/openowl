@@ -1,0 +1,11 @@
+[Unit]
+Description=OpenOwl weekly trend summary
+After=network-online.target ollama.service
+
+[Service]
+Type=oneshot
+User=raspberrypi
+WorkingDirectory=/home/raspberrypi/openowl
+ExecStart=/home/raspberrypi/openowl/.venv/bin/python -m openowl.agents.alerts.agent weekly
+CPUAffinity=3
+TimeoutStartSec=1800
