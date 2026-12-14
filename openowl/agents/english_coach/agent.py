@@ -7,6 +7,7 @@ python -m openowl.agents.english_coach.agent    (deploy/openowl-english-coach.se
 - Scheduling uses FSRS (py-fsrs, MIT), the spaced-repetition algorithm used by Anki.
 Commands: /list  /stats  /quiz  /skip  /delete <word>  /help
 """
+import difflib
 import html
 import random
 import threading
@@ -19,8 +20,7 @@ import httpx
 from fsrs import Card, Rating, Scheduler
 
 from openowl.shared import config as C
-from openowl.agents.english_coach import tools
-from openowl.agents.english_coach.tools import DICT, lookup, dict_card
+from openowl.agents.english_coach.tools import lookup, dict_card
 from openowl.shared.telegram import Bot as ChatBot
 
 QUIZ_SLOTS = ("09:00", "12:30", "16:00", "20:00")   # local times to start a short review
@@ -170,7 +170,8 @@ def grade(bot: Bot, con, answer: str) -> None:
     word, direction, asked = get_state(con, "pending").split("\t")[:3]
     set_state(con, "pending", "")
     w = dict(zip(("word", "meaning", "pos", "example", "example_th", "tip", "card"),
-                 con.execute("SELECT word, meaning, pos, example, example_th, tip, card FROM words WHERE word = ?", (word,)).fetchone()))
+                 con.execute("SELECT word, meaning, pos, example, example_th, tip, card FROM words WHERE word = ?", (word,)).fetchone(),
+                 strict=True))
     norm = lambda s: re.sub(r"[^a-z0-9ก-๙]", "", s.lower())
     note = None
     meanings = [norm(m.split("(")[0]) for m in re.split(r"[;·|,]", w["meaning"]) if norm(m.split("(")[0])]
@@ -239,13 +240,24 @@ def slot_due(con) -> bool:
 
 
 def is_answer(pending: str, msg: dict) -> bool:
-    """A quiz answer is a reply to the question, or any message within 15 minutes of it; anything else is a new word."""
+    """A quiz answer is a reply to the question, or a message within 15 minutes of it that looks like an attempt.
+    An English word that is nothing like the quiz word is a new word to save instead."""
     parts = pending.split("\t")
     asked, mid = float(parts[2]), int(parts[3]) if len(parts) > 3 else 0
     replied = (msg.get("reply_to_message") or {}).get("message_id")
     if replied and replied == mid:
         return time.time() - asked < REPLY_TTL
-    return time.time() - asked < ANSWER_TTL
+    if time.time() - asked >= ANSWER_TTL:
+        return False
+    return not looks_like_new_word(msg.get("text", "").strip(), parts[0])
+
+
+def looks_like_new_word(text: str, quiz_word: str) -> bool:
+    if not re.fullmatch(r"[A-Za-z][A-Za-z' -]{1,40}", text) or len(text.split()) > 3:
+        return False
+    # Close to the quiz word is an attempt (resilent for resilient); anything else is a word to save. The owner
+    # mostly saves words, so a wrong guess saved as a word costs less than a new word graded as wrong.
+    return difflib.SequenceMatcher(None, text.lower(), quiz_word.lower()).ratio() < 0.6
 
 
 def main() -> None:

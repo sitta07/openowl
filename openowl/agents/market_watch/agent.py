@@ -88,24 +88,25 @@ def answer(bot: Bot, text: str) -> None:
 
 def reply_to(bot: Bot, note: int | None, text: str, tickers: list[str]) -> None:
     data, charts = gather(text, tickers)
-    for png, t in zip(charts, [t for t in tickers[:3] if "quote" in data.get(t, {})]):
+    for png, t in zip(charts, [t for t in tickers[:3] if "quote" in data.get(t, {})], strict=False):
         q = data[t]["quote"]
         bot.photo(png, name="chart.png", mime="image/png", caption=f"<b>{e(t)}</b> {q['price']} {e(q['currency'])} · วันนี้ {q['day_change_pct']:+.2f}% · 1 เดือน {q['month_change_pct']:+.2f}%\n<i>Yahoo Finance · {e(q['as_of'])}</i>")
     facts = json.dumps(data, ensure_ascii=False)
     msgs = [{"role": "system", "content": ANSWER}, {"role": "user", "content": f"NOW: {time.strftime('%d/%m %H:%M')}\nDATA:\n{facts}\n\nQUESTION: {text}"}]
     reply = ""
-    for attempt in range(2):
+    for _ in range(2):
         reply = llm.tidy(llm.chat(msgs, 300, C.CHAT_MODEL))
         bad = llm.loose_unsupported(reply, facts)
         if llm.ADVICE.search(reply):
             bad.append("investment advice")
         if not bad:
             break
+        msgs.append({"role": "assistant", "content": reply})
         msgs.append({"role": "user", "content": f"Remove these, they are not in DATA or not allowed: {', '.join(bad)}. Rewrite in Thai."})
     else:
         reply = "ข้อมูลที่ได้มาตอบให้ชัดไม่ได้ ดูกราฟและข่าวด้านล่างแทน"
     links = []
-    for t, d in data.items():
+    for d in data.values():
         for n in d.get("news", []):
             links.append(f"• <a href=\"{e(n['link'], quote=True)}\">{e(n['title'])}</a> <i>{e(n['source'])}</i>")
     docs = []

@@ -7,7 +7,9 @@
 <p align="center">
   Self-tuned AI agents running fully on a Raspberry Pi 5, talking to you on Telegram.<br>
   Every morning it reads AI and market news, checks the facts and sends a short briefing; all day it answers questions and helps you learn English, with no cloud AI and no API bills.<br><br>
-  <sub>4 agents · Raspberry Pi 5 · 8 GB · Ollama · Typhoon 8B + 4B · 4 Telegram bots · 100% local</sub>
+  <sub>4 agents · Raspberry Pi 5 · 8 GB · Ollama · Typhoon 8B + 4B · 4 Telegram bots · 100% local</sub><br><br>
+  <a href="https://github.com/sitta07/openowl/actions/workflows/ci.yml"><img src="https://github.com/sitta07/openowl/actions/workflows/ci.yml/badge.svg" alt="ci"></a>
+  <img src="https://img.shields.io/badge/license-MIT-black" alt="MIT">
 </p>
 
 <p align="center">
@@ -63,22 +65,56 @@ Not agents: fixed pipelines run by systemd timers. They post through the agents'
 | **Weekly** | Sunday 18:00 | trend summary of the week |
 | **Watchdog** | on failure | tells the owner and retries the briefing |
 
-## Run
+## Set up
 
+Tested on a Raspberry Pi 5 (8 GB, Raspberry Pi OS / Debian 13). Any Linux box with 8 GB RAM works; the bots reply in Thai.
+
+**1. Code**
 ```sh
-python -m venv .venv && .venv/bin/pip install -r requirements.txt
-.venv/bin/python -m openowl.agents.briefing.run dry world        # build one desk, print, send nothing
-.venv/bin/python -m openowl.agents.market_watch.agent             # start a chat agent
+git clone https://github.com/sitta07/openowl ~/openowl && cd ~/openowl
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 ```
 
-Needs Ollama with the two models, and `~/openowl-data/openowl.env` (see [`openowl.env.example`](openowl.env.example)) with your Telegram bot tokens, chat id and the stocks to follow. `deploy/` has the systemd units used on the Pi.
+**2. Models** ([Ollama](https://ollama.com) first)
+```sh
+# briefing: Typhoon-S 8B, Q4_0 (4.8 GB)
+curl -LO https://huggingface.co/mradermacher/typhoon-s-thaillm-8b-instruct-research-preview-i1-GGUF/resolve/main/typhoon-s-thaillm-8b-instruct-research-preview.i1-Q4_0.gguf
+ollama create typhoon-s-8b-q4_0 -f deploy/models/typhoon-s-8b.Modelfile
+# chat: Typhoon 2.5 4B, Q4_0 requantized with a Thai imatrix (needs llama.cpp built)
+scripts/quantize_thai_imatrix.sh
+sudo mkdir -p /etc/systemd/system/ollama.service.d && sudo cp deploy/ollama-cache.conf /etc/systemd/system/ollama.service.d/
+sudo systemctl daemon-reload && sudo systemctl restart ollama   # one model in RAM, 1 GB prompt cache
+```
+No llama.cpp? `ollama pull scb10x/typhoon2.5-qwen3-4b` and set `OPENOWL_CHAT_MODEL=scb10x/typhoon2.5-qwen3-4b` to use the stock 4B (slightly more Thai misspellings).
+
+**3. Telegram and secrets.** Make four bots with [@BotFather](https://t.me/BotFather), then:
+```sh
+mkdir -p ~/openowl-data && cp openowl.env.example ~/openowl-data/openowl.env && chmod 600 ~/openowl-data/openowl.env
+# fill in the four tokens, your chat id, an SEC contact and the stocks to follow
+```
+
+**4. Dictionary** for English Coach (optional, ~10 min): see [`scripts/build_dict.py`](scripts/build_dict.py).
+
+**5. Run**
+```sh
+.venv/bin/python -m openowl.agents.briefing.run dry world      # build one desk, print it, send nothing
+.venv/bin/python -m openowl.agents.market_watch.agent           # start one agent
+sudo cp deploy/openowl-* /etc/systemd/system/ && sudo systemctl daemon-reload \
+  && sudo systemctl enable --now openowl-briefing.timer openowl-alerts.timer openowl-weekly.timer \
+     openowl-ai-news openowl-model-radar openowl-market-watch openowl-english-coach
+```
+The units assume user `raspberrypi` and `~/openowl`; edit `User=` and the paths if yours differ.
+
+**Tests:** `pytest tests` checks the grounding gate (numbers, quotes, names, language, advice) with the model replaced, so it runs anywhere in under a second.
 
 ```
 openowl/
 ├── agents/          ai_news · model_radar · market_watch · english_coach, plus the briefing and alerts jobs
 ├── shared/          config · llm (model client + grounding gate) · telegram
 └── evaluation/      side-by-side model runs
-scripts/  deploy/  assets/  docs/
+tests/    grounding gate, no model needed
+scripts/  imatrix quantization, Thai calibration text, dictionary build
+deploy/   systemd units, Modelfiles, Ollama settings
 ```
 
 <sub>Data: Google News, Hugging Face, Yahoo Finance, SEC EDGAR, Wikipedia, Wiktionary via kaikki.org (CC BY-SA 4.0). Models: Typhoon-S ThaiLLM 8B, Typhoon 2.5 Qwen3 4B (Apache-2.0). Libraries: feedparser, trafilatura, httpx, googlenewsdecoder, fsrs, Pillow.</sub>

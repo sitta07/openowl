@@ -92,7 +92,7 @@ def unsupported(story: dict, source: str) -> list[str]:
 NAME = re.compile(r"\b[A-Z][A-Za-z0-9.&'-]{2,}\b")
 GENERIC = {"The", "This", "That", "How", "Why", "What", "New", "After", "With", "From", "Over", "Into", "For", "And",
            "Says", "Say", "Report", "Reports", "Stock", "Stocks", "Shares", "Its", "Not", "Here", "Inc", "Corp",
-           "Web", "Raw", "Text", "Guide", "Step", "From", "Models", "Model", "Data", "Your", "You"}
+           "Web", "Raw", "Text", "Guide", "Step", "Models", "Model", "Data", "Your", "You"}
 
 
 def names(title: str, source: str) -> list[str]:

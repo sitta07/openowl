@@ -182,7 +182,7 @@ def filings(t: str, days: int = 30, n: int = 8) -> list[dict]:
     r = httpx.get(f"https://data.sec.gov/submissions/CIK{c:010d}.json", headers=_sec_headers(), timeout=20).json()["filings"]["recent"]
     cutoff = time.strftime("%Y-%m-%d", time.localtime(time.time() - days * 86400))
     out = []
-    for form, date, acc, doc in zip(r["form"], r["filingDate"], r["accessionNumber"], r["primaryDocument"]):
+    for form, date, acc, doc in zip(r["form"], r["filingDate"], r["accessionNumber"], r["primaryDocument"], strict=True):
         if date < cutoff:
             break
         if form not in SEC_FORMS:

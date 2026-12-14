@@ -8,18 +8,10 @@ summarise an article from a link. Answers come from the fetched text only, with 
 import html
 import json
 import re
-import sqlite3
-import time
-import urllib.parse
 
-import feedparser
-import httpx
-import trafilatura
-from googlenewsdecoder import gnewsdecoder
 
 from openowl.shared import config as C
 from openowl.shared import llm
-from openowl.agents.ai_news import tools
 from openowl.agents.ai_news.tools import search, recall, read
 from openowl.shared.telegram import Bot, serve
 

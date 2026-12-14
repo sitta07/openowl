@@ -10,15 +10,12 @@ generates ~4.4-5 tok/s, i.e. about 11 GB/s of memory bandwidth; 8 GB RAM leaves 
 import html
 import json
 import re
-import sqlite3
-import time
 
 import httpx
 
 from openowl.shared import config as C
 from openowl.shared import llm
-from openowl.agents.model_radar import tools
-from openowl.agents.model_radar.tools import HF, search, model, pi_estimate, trending, recall
+from openowl.agents.model_radar.tools import search, model, pi_estimate, trending, recall
 from openowl.shared.telegram import Bot, serve
 
 e = html.escape

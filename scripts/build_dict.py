@@ -1,7 +1,7 @@
 """Build the offline dictionary (dict.sqlite) from kaikki.org Wiktionary extracts (CC BY-SA 4.0).
 
-curl -sL https://kaikki.org/dictionary/English/kaikki.org-dictionary-English.jsonl | python tools/build_dict.py en dict.sqlite
-curl -sL https://kaikki.org/dictionary/Thai/kaikki.org-dictionary-Thai.jsonl | python tools/build_dict.py th dict.sqlite
+curl -sL https://kaikki.org/dictionary/English/kaikki.org-dictionary-English.jsonl | python scripts/build_dict.py en dict.sqlite
+curl -sL https://kaikki.org/dictionary/Thai/kaikki.org-dictionary-Thai.jsonl | python scripts/build_dict.py th dict.sqlite
 Then copy dict.sqlite to ~/openowl-data/ on the Pi.
 """
 import json
